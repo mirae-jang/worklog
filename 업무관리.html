@@ -116,7 +116,7 @@ button.task-add-button.mobile-add{width:44px;height:44px;min-width:44px;max-widt
   <section id="dashboard" class="view active"><div class="page-head"><div><h1>Dashboard</h1><p class="sub" id="todayText"></p></div><button class="outline" onclick="openBackup()">백업 · 복원</button></div><div id="stats" class="grid stats"></div><div class="grid two"><div class="card"><h2 class="section-title">오늘 할 일</h2><div id="urgentList" class="list"></div></div><div class="card"><h2 class="section-title">진행 중</h2><div id="doingList" class="list"></div></div><div class="card"><h2 class="section-title">마감 임박</h2><div id="dueList" class="list"></div></div><div class="card"><h2 class="section-title">대기 업무</h2><div id="waitingList" class="list"></div></div></div><div class="card notice dashboard-storage-notice" style="margin-top:16px"><div class="dashboard-storage-text"><strong>내 기기에만 저장됩니다.</strong> 이 앱의 데이터는 현재 브라우저의 로컬 저장소에 보관되며 다른 PC·휴대폰과 자동으로 동기화되지 않습니다. 중요한 내용은 정기적으로 JSON 백업을 내려받아 보관하세요.</div><button type="button" id="openManualButton" class="outline small" aria-haspopup="dialog" aria-controls="manualDialog" onclick="document.getElementById('manualDialog').showModal()">사용 매뉴얼</button></div></section>
   <section id="projects" class="view"><div class="page-head"><div><h1>Projects</h1><p class="sub">카드를 누르면 업무와 진행 사항을 확인하고 수정할 수 있습니다.</p></div><button class="primary" onclick="openProjectForm()">+ 프로젝트 추가</button></div><div class="project-gantt"><div class="legend"><span><i class="planned"></i>계획</span><span><i class="actual"></i>실적</span><span><i class="due"></i>Main Event</span></div><div class="gantt-wrap"><div id="ganttChart" class="gantt"></div></div></div><div id="projectList" class="grid project-grid"></div></section>
   <section id="tasks" class="view"><div class="page-head"><div><h1>Tasks</h1><p class="sub">프로젝트와 관계없이 모든 업무를 한눈에 봅니다.</p></div><div class="filterbar"><button class="outline" onclick="exportTasksCsv()">CSV 내보내기</button><button class="primary task-add-button" onclick="openTaskForm()" aria-label="업무 추가" title="업무 추가">+</button></div></div><div class="filterbar"><input id="search" placeholder="업무명, 담당자, 다음 행동으로 검색" oninput="renderTasks()"><select id="projectFilter" onchange="renderTasks()"></select><select id="sort" onchange="renderTasks()"><option value="sequence">업무 순서</option><option value="priority">우선순위 순</option><option value="due">마감일 순</option><option value="updated">최근 수정 순</option><option value="project">프로젝트 순</option></select></div><div id="statusFilters" class="filterbar"></div><div id="allTaskList" class="list"></div></section>
-  <section id="notes" class="view"><div class="page-head"><h1>Notes</h1></div><div class="filterbar"><input id="notesSearch" type="search" placeholder="프로젝트, 업무명, 메모 검색" aria-label="메모 검색" oninput="renderNotes()"><select id="notesProjectFilter" aria-label="프로젝트 선택" onchange="renderNotes()"><option value="">전체 프로젝트</option></select></div><div id="notesList" class="list"></div></section>
+  <section id="notes" class="view"><div class="page-head"><h1>Notes</h1></div><div class="filterbar"><input id="notesSearch" type="search" placeholder="프로젝트, 업무명, 메모 검색" aria-label="메모 검색" oninput="renderNotes()"><select id="notesProjectFilter" aria-label="프로젝트 선택" onchange="renderNotes()"><option value="">전체 프로젝트</option></select><div class="notes-date-filters"><label>계획 시작 <input id="notesFrom" type="date" onchange="renderNotes()"></label><label>계획 종료 <input id="notesTo" type="date" onchange="renderNotes()"></label><button type="button" class="outline small" onclick="clearNotesDates()">기간 해제</button></div></div><div id="notesList" class="list"></div></section>
   <section id="calendar" class="view"><div class="page-head"><div><h1>Calendar</h1><p class="sub">예정일과 마감일을 한 화면에서 확인합니다.</p></div><div class="calendar-tools"><button class="calendar-nav-button" onclick="moveCalendar(-1)" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div id="calendarMonth" class="calendar-month"></div><button class="calendar-nav-button" onclick="moveCalendar(1)" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="legend"><span><i class="planned"></i>예정일</span><span><i class="due"></i>마감일</span></div><div class="calendar-wrap"><div id="calendarGrid" class="calendar"></div></div></section>
   <section id="weekly" class="view"><div class="page-head"><div><h1>Report</h1><p class="sub">기간별 완료 현황과 현재 업무 상태를 확인합니다.</p></div><div class="calendar-tools"><button class="calendar-nav-button" onclick="moveReport(-1)" aria-label="이전 기간"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div id="reportPeriod" class="calendar-month"></div><button class="calendar-nav-button" onclick="moveReport(1)" aria-label="다음 기간"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="filterbar"><button id="weekMode" class="filter-pill active" onclick="setReportMode('week')">주간</button><button id="monthMode" class="filter-pill" onclick="setReportMode('month')">월간</button><button class="outline small" onclick="goToCurrentReport()">현재 기간</button></div><div id="weeklySummary" class="grid report-stats"></div><p class="report-hint">숫자를 누르면 해당 업무 목록을 확인할 수 있습니다.</p><div class="card"><h2 id="reportTableTitle" class="section-title">프로젝트별 현황</h2><div id="weeklyTable"></div></div></section>
 </main><button class="primary mobile-add task-add-button" onclick="openTaskForm()" aria-label="업무 추가" title="업무 추가">+</button>
@@ -286,8 +286,6 @@ openTaskForm=function(id){
   fillTaskSelects(task);
   let memo=getTaskMemo(task);
   $('taskMemoEditor').value=memo;
-  $('taskMemoStart').value=task.memoStart||'';
-  $('taskMemoEnd').value=task.memoEnd||'';
   $('taskMemo').value=memo;
   $('taskDialog').dataset.currentTaskId=task.id||'';
   $('deleteTask').style.visibility=id?'visible':'hidden';
@@ -306,13 +304,11 @@ $('taskForm').onsubmit=function(event){
   let actualStart=$('taskActualStart').value||old?.actualStart||((status==='진행중'&&old?.status!=='진행중')?today():'');
   let actualEnd=$('taskActualEnd').value||((status==='완료'&&old?.status!=='완료')?today():(old?.actualEnd||''));
   if(actualStart&&actualEnd&&actualEnd<actualStart){alert('실적 종료일은 시작일보다 빠를 수 없습니다.');return}
-  let memoStart=$('taskMemoStart').value, memoEnd=$('taskMemoEnd').value;
-  if(memoStart&&memoEnd&&memoEnd<memoStart){alert('메모 종료일은 시작일보다 빠를 수 없습니다.');return}
   let task={
     id:taskId, projectId:$('taskProject').value, title:$('taskTitle').value.trim(),
     assignee:$('taskAssignee').value.trim(), status, priority:$('taskPriority').value,
     scheduled:$('taskScheduled').value, planned:$('taskPlanned').value, due:$('taskDue').value,
-    actualStart, actualEnd, memo:$('taskMemoEditor').value, memoStart, memoEnd,
+    actualStart, actualEnd, memo:$('taskMemoEditor').value, memoStart:old?.memoStart||'', memoEnd:old?.memoEnd||'',
     dependencyId:$('taskDependency').value, nextTaskId, next:$('taskNext').value.trim(),
     logs:old?.logs||[], updatedAt:new Date().toISOString(),
     completedAt:status==='완료'?(old?.completedAt||new Date().toISOString()):''
@@ -614,33 +610,38 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .notes-entry .notes-title {font-size:16px;font-weight:700}
 .notes-entry .notes-body {white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
 .notes-entry .notes-period {color:#64748b;font-size:13px;margin-top:6px}
-.memo-period-inputs {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.memo-period-inputs label {display:grid;gap:4px;font-size:12px;color:#475569}
-.memo-period-inputs input {min-width:0;width:100%}
+.notes-date-filters {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.notes-date-filters label {display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.notes-date-filters input {min-width:0;flex:none}
+@media(max-width:600px){.notes-date-filters {width:100%}.notes-date-filters label {flex:1;min-width:0}.notes-date-filters input {width:100%;min-width:0}}
 </style>`);
-$('taskMemoEditorLabel').insertAdjacentHTML('afterend',`<div class="memo-period-inputs"><label>메모 시작일<input id="taskMemoStart" type="date"></label><label>메모 종료일<input id="taskMemoEnd" type="date"></label></div>`);
 const taskHTMLBeforeDropDisplay=taskHTML;
 taskHTML=function(task){
   const html=taskHTMLBeforeDropDisplay(task);
   return task.status==='Drop'?html.replace('class="task-row ', 'class="task-row drop-task '):html;
 };
+function clearNotesDates(){ $('notesFrom').value=''; $('notesTo').value=''; renderNotes(); }
 function renderNotes(){
   const projectFilter=$('notesProjectFilter');
   const selected=projectFilter.value;
   projectFilter.innerHTML='<option value="">전체 프로젝트</option>'+data.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   projectFilter.value=data.projects.some(p=>p.id===selected)?selected:'';
   const query=$('notesSearch').value.trim().toLowerCase();
+  const from=$('notesFrom').value, to=$('notesTo').value;
+  if(from&&to&&from>to){$('notesList').innerHTML='<div class="empty">검색 시작일은 종료일보다 빠르거나 같아야 합니다.</div>';return}
   const result=data.tasks.filter(task=>{
     const memo=getTaskMemo(task);
     const name=project(task.projectId)?.name||'프로젝트 없음';
-    return memo.trim() && (!projectFilter.value||task.projectId===projectFilter.value) &&
+    const planStart=task.planned||task.due||'', planEnd=task.due||task.planned||'';
+    const matchesPeriod=(!from&&!to)||!!(planStart&&planEnd&&(!from||planEnd>=from)&&(!to||planStart<=to));
+    return memo.trim() && matchesPeriod && (!projectFilter.value||task.projectId===projectFilter.value) &&
       (!query||[name,task.title,memo].some(value=>String(value||'').toLowerCase().includes(query)));
   });
   $('notesList').innerHTML=result.length?result.map(task=>`
     <button type="button" class="card notes-entry" data-open-task="${esc(task.id)}">
       <div class="notes-context">${esc(project(task.projectId)?.name||'프로젝트 없음')} · ${esc(task.status)}</div>
       <div class="notes-title">${esc(task.title)}</div>
-      <div class="notes-period">기간: ${esc(task.memoStart||'시작일 미정')} ~ ${esc(task.memoEnd||'종료일 미정')}</div>
+      <div class="notes-period">계획: ${esc(task.planned||'시작일 미정')} ~ ${esc(task.due||'종료일 미정')}</div>
       <div class="notes-body">${esc(getTaskMemo(task))}</div>
     </button>`).join(''):'<div class="empty">표시할 메모가 없습니다.</div>';
 }
