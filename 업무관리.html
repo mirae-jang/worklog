@@ -117,7 +117,7 @@ button.task-add-button.mobile-add{width:44px;height:44px;min-width:44px;max-widt
   <section id="projects" class="view"><div class="page-head"><div><h1>Projects</h1><p class="sub">카드를 누르면 업무와 진행 사항을 확인하고 수정할 수 있습니다.</p></div><button class="primary" onclick="openProjectForm()">+ 프로젝트 추가</button></div><div class="project-gantt"><div class="legend"><span><i class="planned"></i>계획</span><span><i class="actual"></i>실적</span><span><i class="due"></i>Main Event</span></div><div class="gantt-wrap"><div id="ganttChart" class="gantt"></div></div></div><div id="projectList" class="grid project-grid"></div></section>
   <section id="tasks" class="view"><div class="page-head"><div><h1>Tasks</h1><p class="sub">프로젝트와 관계없이 모든 업무를 한눈에 봅니다.</p></div><div class="filterbar"><button class="outline" onclick="exportTasksCsv()">CSV 내보내기</button><button class="primary task-add-button" onclick="openTaskForm()" aria-label="업무 추가" title="업무 추가">+</button></div></div><div class="filterbar"><input id="search" placeholder="업무명, 담당자, 다음 행동으로 검색" oninput="renderTasks()"><select id="projectFilter" onchange="renderTasks()"></select><select id="sort" onchange="renderTasks()"><option value="sequence">업무 순서</option><option value="priority">우선순위 순</option><option value="due">마감일 순</option><option value="updated">최근 수정 순</option><option value="project">프로젝트 순</option></select></div><div id="statusFilters" class="filterbar"></div><div id="allTaskList" class="list"></div></section>
   <section id="notes" class="view"><div class="page-head"><h1>Notes</h1></div><div class="filterbar"><input id="notesSearch" type="search" placeholder="프로젝트, 업무명, 메모 검색" aria-label="메모 검색" oninput="renderNotes()"><select id="notesProjectFilter" aria-label="프로젝트 선택" onchange="renderNotes()"><option value="">전체 프로젝트</option></select><div class="notes-date-filters"><label>계획 시작 <input id="notesFrom" type="date" onchange="renderNotes()"></label><label>계획 종료 <input id="notesTo" type="date" onchange="renderNotes()"></label><button type="button" class="outline small" onclick="clearNotesDates()">기간 해제</button></div></div><div id="notesList" class="list"></div></section>
-  <section id="calendar" class="view"><div class="page-head"><div><h1>Calendar</h1><p class="sub">예정일과 마감일을 한 화면에서 확인합니다.</p></div><div class="calendar-tools"><button class="calendar-nav-button" onclick="moveCalendar(-1)" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div id="calendarMonth" class="calendar-month"></div><button class="calendar-nav-button" onclick="moveCalendar(1)" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="legend"><span><i class="planned"></i>예정일</span><span><i class="due"></i>마감일</span></div><div class="calendar-wrap"><div id="calendarGrid" class="calendar"></div></div></section>
+  <section id="calendar" class="view"><div class="page-head"><div><h1>Calendar</h1><p class="sub">예정일과 마감일을 한 화면에서 확인합니다.</p></div><div class="calendar-tools"><button class="calendar-nav-button" onclick="moveCalendar(-1)" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div id="calendarMonth" class="calendar-month"></div><button class="calendar-nav-button" onclick="moveCalendar(1)" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="filterbar calendar-project-filter"><label for="calendarProjectFilter">프로젝트</label><select id="calendarProjectFilter" onchange="renderCalendar()" aria-label="캘린더 프로젝트 선택"><option value="">전체 프로젝트</option></select></div><div class="legend"><span><i class="planned"></i>예정일</span><span><i class="due"></i>마감일</span></div><div class="calendar-wrap"><div id="calendarGrid" class="calendar"></div></div></section>
   <section id="weekly" class="view"><div class="page-head"><div><h1>Report</h1><p class="sub">기간별 완료 현황과 현재 업무 상태를 확인합니다.</p></div><div class="calendar-tools"><button class="calendar-nav-button" onclick="moveReport(-1)" aria-label="이전 기간"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div id="reportPeriod" class="calendar-month"></div><button class="calendar-nav-button" onclick="moveReport(1)" aria-label="다음 기간"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="filterbar"><button id="weekMode" class="filter-pill active" onclick="setReportMode('week')">주간</button><button id="monthMode" class="filter-pill" onclick="setReportMode('month')">월간</button><button class="outline small" onclick="goToCurrentReport()">현재 기간</button></div><div id="weeklySummary" class="grid report-stats"></div><p class="report-hint">숫자를 누르면 해당 업무 목록을 확인할 수 있습니다.</p><div class="card"><h2 id="reportTableTitle" class="section-title">프로젝트별 현황</h2><div id="weeklyTable"></div></div></section>
 </main><button class="primary mobile-add task-add-button" onclick="openTaskForm()" aria-label="업무 추가" title="업무 추가">+</button>
 
@@ -572,8 +572,13 @@ renderCalendar = function(){
   const year=calendarMonth.getFullYear(), month=calendarMonth.getMonth();
   const first=new Date(year,month,1), offset=(first.getDay()+6)%7;
   const start=new Date(year,month,1-offset), events={};
+  const projectFilter=$('calendarProjectFilter'),previousProject=projectFilter.value;
+  projectFilter.innerHTML='<option value="">전체 프로젝트</option>'+data.projects.map(project=>`<option value="${esc(project.id)}">${esc(project.name)}</option>`).join('');
+  projectFilter.value=data.projects.some(project=>project.id===previousProject)?previousProject:'';
+  const selectedProject=projectFilter.value;
 
   data.projects.forEach(project=>{
+    if(selectedProject&&project.id!==selectedProject)return;
     (project.events||[]).forEach(event=>{
       if(!event.date)return;
       const eventEnd=event.endDate||event.date;
@@ -585,6 +590,7 @@ renderCalendar = function(){
   });
 
   data.tasks.forEach(task=>{
+    if(selectedProject&&task.projectId!==selectedProject)return;
     if(task.status==='Drop'){
       if(task.scheduled)(events[task.scheduled]??=[]).push({task,type:'dropped',label:'Drop 예정일'});
       return;
@@ -609,7 +615,7 @@ renderCalendar = function(){
     return `<div class="cal-day ${day.getMonth()!==month?'muted':''} ${key===today()?'today':''}"><div class="cal-date">${day.getDate()}</div>${items}</div>`;
   }).join('');
   $('calendarGrid').innerHTML=weekdays+days;
-  if($('calendarNoDueList')) renderList('calendarNoDueList',data.tasks.filter(task=>!task.due),'납기일이 설정되지 않은 업무가 없습니다.');
+  if($('calendarNoDueList')) renderList('calendarNoDueList',data.tasks.filter(task=>!task.due&&(!selectedProject||task.projectId===selectedProject)),'납기일이 설정되지 않은 업무가 없습니다.');
 };
 
 
@@ -732,6 +738,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .gantt-event-period {background:#fff1e6;border-top:3px solid #fb923c;border-radius:3px}
 @media(max-width:700px){.event-fields {grid-template-columns:repeat(2,minmax(0,1fr))}.event-fields .event-title {grid-column:1/-1}.event-fields .remove-event {justify-self:start}}
 </style>`);
+
+document.head.insertAdjacentHTML('beforeend','<style>#calendar .calendar-project-filter{display:flex;align-items:center;gap:8px}#calendar .calendar-project-filter label{white-space:nowrap}#calendar .calendar-project-filter select{min-width:0;width:min(100%,320px)}@media(max-width:600px){#calendar .calendar-project-filter select{flex:1;width:auto}}</style>');
 </script><dialog id="manualDialog" aria-labelledby="manualDialogTitle"><div class="modal-head"><h2 id="manualDialogTitle">Worklog 사용 매뉴얼</h2><button type="button" class="close" aria-label="사용 매뉴얼 닫기" autofocus onclick="document.getElementById('manualDialog').close()">×</button></div><iframe title="Worklog 사용 매뉴얼 본문" loading="lazy" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Worklog 사용 매뉴얼&lt;/title&gt;
 &lt;style&gt;
