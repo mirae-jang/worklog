@@ -819,7 +819,11 @@ function renderEvents(){
   lineSelect.innerHTML='<option value="">전체 라인</option><option value="unset">라인 미지정</option>'+lines.map(line=>`<option value="${esc('line:'+line)}">${esc(line)}</option>`).join('');
   lineSelect.value=prevLine==='unset'||lines.some(line=>'line:'+line===prevLine)?prevLine:'';
   const from=$('eventsFrom').value,to=$('eventsTo').value;
-  $('eventColorsList').innerHTML=lines.length?lines.map(line=>`<label class="event-color-row"><span>${esc(line)}</span><input type="color" value="${eventLineColor(line)}" data-event-line="${esc(line)}" aria-label="${esc(line)} 색상"></label>`).join(''):'<div class="empty">대상 라인을 입력하면 색상을 설정할 수 있습니다.</div>';
+  const palette=['#dc2626','#ea580c','#d97706','#a16207','#65a30d','#15803d','#0d9488','#0891b2','#2563eb','#4f46e5','#7e22ce','#be185d','#64748b','#334155','#111827','#000000'];
+  $('eventColorsList').innerHTML=lines.length?lines.map(line=>{
+    const current=eventLineColor(line).toLowerCase();
+    return `<div class="event-color-row" data-line="${esc(line)}"><strong>${esc(line)}</strong><div class="event-color-palette" role="group" aria-label="${esc(line)} 색상 팔레트">${palette.map(color=>`<button type="button" class="event-color-swatch${color===current?' selected':''}" style="background-color:${color}" data-swatch-color="${color}" aria-label="${esc(line)} 색상 ${color}" aria-pressed="${color===current}"></button>`).join('')}</div><div class="event-color-custom"><input type="color" value="${current}" data-event-line="${esc(line)}" aria-label="${esc(line)} 색상 직접 선택"><input type="text" class="event-color-hex" value="${current}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${esc(line)} 색상 코드" placeholder="#000000"><button type="button" class="outline small event-color-apply">적용</button></div></div>`;
+  }).join(''):'<div class="empty">대상 라인을 입력하면 색상을 설정할 수 있습니다.</div>';
   if(from&&to&&from>to){$('eventsList').innerHTML='<div class="empty">검색 시작일은 종료일보다 빠르거나 같아야 합니다.</div>';return}
   const selectedLine=lineSelect.value;
   const rows=eventRows().filter(({project,event})=>{
@@ -830,17 +834,30 @@ function renderEvents(){
   }).sort((a,b)=>(a.event.date||'9999-12-31').localeCompare(b.event.date||'9999-12-31')||a.project.name.localeCompare(b.project.name,'ko'));
   $('eventsList').innerHTML=rows.length?rows.map(({project,event})=>`<button type="button" class="card event-list-entry" data-open-event="${esc(event.id)}" data-event-project="${esc(project.id)}" aria-label="${esc(event.title||'Main Event')} 수정"><span class="event-line-swatch" style="background-color:${eventLineColor(event.line)}" aria-hidden="true"></span><span class="event-list-content"><strong>${esc(event.title||'Main Event')}</strong><span>${esc(project.name)}</span></span><span class="event-list-meta"><span>${esc(event.line||'라인 미지정')}</span><span>${esc(event.date||'시작일 미정')}${event.endDate?' ~ '+esc(event.endDate):''}</span></span></button>`).join(''):'<div class="empty">표시할 Event가 없습니다.</div>';
 }
-$('eventColorsList').addEventListener('change',event=>{
-  const input=event.target;
-  if(!input.matches('input[type="color"][data-event-line]'))return;
-  const line=input.dataset.eventLine,color=input.value.toLowerCase();
-  if(!line||!/^#[0-9a-f]{6}$/.test(color))return;
+function setEventLineColor(line,rawColor){
+  const color=String(rawColor||'').trim().toLowerCase();
+  if(!line||!/^#[0-9a-f]{6}$/.test(color)){alert('색상 코드를 #000000 형식으로 입력해 주세요.');return false}
   const current=data.eventLineColors||[],old=current.find(item=>item.line===line);
-  if(old?.color===color)return;
+  if(old?.color===color){renderEvents();return true}
   checkpoint();
   data.eventLineColors=[...current.filter(item=>item.line!==line),{line,color}];
-  try{save()}catch(error){data.eventLineColors=current;alert('색상 설정을 저장하지 못했습니다.');renderEvents();return}
-  renderCalendar();renderEvents();
+  try{save()}catch(error){data.eventLineColors=current;alert('색상 설정을 저장하지 못했습니다.');return false}
+  renderCalendar();renderEvents();return true;
+}
+$('eventColorsList').addEventListener('change',event=>{
+  const input=event.target;
+  if(input.matches('input[type="color"][data-event-line]'))setEventLineColor(input.dataset.eventLine,input.value);
+});
+$('eventColorsList').addEventListener('click',event=>{
+  const swatch=event.target.closest('[data-swatch-color]');
+  if(swatch){const row=swatch.closest('.event-color-row');setEventLineColor(row.dataset.line,swatch.dataset.swatchColor);return}
+  const apply=event.target.closest('.event-color-apply');
+  if(apply){const row=apply.closest('.event-color-row');setEventLineColor(row.dataset.line,row.querySelector('.event-color-hex').value)}
+});
+$('eventColorsList').addEventListener('keydown',event=>{
+  if(!event.target.matches('.event-color-hex'))return;
+  if((event.ctrlKey||event.metaKey)&&['z','y'].includes(event.key.toLowerCase()))event.stopPropagation();
+  if(event.key==='Enter'){event.preventDefault();const row=event.target.closest('.event-color-row');setEventLineColor(row.dataset.line,event.target.value)}
 });
 let eventQuickSnapshot='',eventQuickProjectId='',eventQuickEventId='',eventQuickDraftId='';
 function openEventQuickEditor(projectId,eventId){
@@ -920,6 +937,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:700px){.events-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.events-filters button{justify-self:start}}
 </style>`);
 refresh();
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#eventColors .event-colors-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#eventColors .event-color-row{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e2e8f0}
+#eventColors .event-color-row:last-child{border-bottom:0}
+#eventColors .event-color-row strong{overflow-wrap:anywhere}
+.event-color-palette{display:flex;flex-wrap:wrap;gap:6px}
+.event-color-swatch{width:26px;height:26px;flex:0 0 26px;border:1px solid #cbd5e1;border-radius:50%;padding:0}
+.event-color-swatch.selected{outline:2px solid #334155;outline-offset:2px}
+.event-color-swatch:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.event-color-custom{display:flex;align-items:center;gap:6px}
+#eventColors .event-color-custom input[type=color]{width:38px;height:34px;padding:3px;flex:none}
+#eventColors .event-color-hex{width:96px;min-width:0;padding:6px;font-family:ui-monospace,monospace;text-transform:uppercase}
+@media(max-width:700px){#eventColors .event-color-row{grid-template-columns:minmax(0,1fr)}}
+</style>`);
 </script><dialog id="manualDialog" aria-labelledby="manualDialogTitle"><div class="modal-head"><h2 id="manualDialogTitle">Worklog 사용 매뉴얼</h2><button type="button" class="close" aria-label="사용 매뉴얼 닫기" autofocus onclick="document.getElementById('manualDialog').close()">×</button></div><iframe title="Worklog 사용 매뉴얼 본문" loading="lazy" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Worklog 사용 매뉴얼&lt;/title&gt;
 &lt;style&gt;
