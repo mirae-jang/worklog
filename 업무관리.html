@@ -556,6 +556,10 @@ const worklogCalendarLegend = document.querySelector('#calendar .legend');
 if(worklogCalendarLegend && !worklogCalendarLegend.querySelector('[data-drop-legend]')){
   worklogCalendarLegend.insertAdjacentHTML('beforeend','<span data-drop-legend><i class="planned" style="background:#94a3b8"></i>Drop 예정일</span>');
 }
+if(worklogCalendarLegend && !worklogCalendarLegend.querySelector('[data-main-event-legend]')){
+  worklogCalendarLegend.insertAdjacentHTML('beforeend','<span data-main-event-legend><i style="background:#ea580c"></i>Main Event</span>');
+}
+document.head.insertAdjacentHTML('beforeend','<style>.cal-event.main-event{background:#fff1e6;color:#9a3412;font-weight:700}</style>');
 
 function statusFilterButtons(selection,handler){
   return ['전체','진행중','대기','예정','완료','Drop'].map(status=>{
@@ -568,6 +572,12 @@ renderCalendar = function(){
   const year=calendarMonth.getFullYear(), month=calendarMonth.getMonth();
   const first=new Date(year,month,1), offset=(first.getDay()+6)%7;
   const start=new Date(year,month,1-offset), events={};
+
+  data.projects.forEach(project=>{
+    (project.events||[]).forEach(event=>{
+      if(event.date)(events[event.date]??=[]).push({project,event,type:'main-event'});
+    });
+  });
 
   data.tasks.forEach(task=>{
     if(task.status==='Drop'){
@@ -587,8 +597,9 @@ renderCalendar = function(){
     const day=new Date(start);
     day.setDate(start.getDate()+index);
     const key=dateKey(day);
-    const items=(events[key]||[]).map(item=>
-      `<button class="cal-event ${item.type}" title="${esc(item.label)}: ${esc(item.task.title)}" data-open-task="${item.task.id}">${esc(item.task.title)}</button>`
+    const items=(events[key]||[]).map(item=>item.type==='main-event'
+      ? `<button type="button" class="cal-event main-event" title="${esc('Main Event · '+item.project.name+': '+(item.event.title||'Main Event'))}" data-open-project="${esc(item.project.id)}">◆ ${esc(item.event.title||'Main Event')}</button>`
+      : `<button class="cal-event ${item.type}" title="${esc(item.label)}: ${esc(item.task.title)}" data-open-task="${esc(item.task.id)}">${esc(item.task.title)}</button>`
     ).join('');
     return `<div class="cal-day ${day.getMonth()!==month?'muted':''} ${key===today()?'today':''}"><div class="cal-date">${day.getDate()}</div>${items}</div>`;
   }).join('');
