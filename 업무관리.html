@@ -620,7 +620,7 @@ function statusFilterButtons(selection,handler){
 
 renderCalendar = function(){
   const year=calendarMonth.getFullYear(), month=calendarMonth.getMonth();
-  const first=new Date(year,month,1), offset=(first.getDay()+6)%7;
+  const first=new Date(year,month,1), offset=first.getDay();
   const start=new Date(year,month,1-offset), events={};
   const projectFilter=$('calendarProjectFilter'),previousProject=projectFilter.value;
   projectFilter.innerHTML='<option value="">전체 프로젝트</option>'+data.projects.map(project=>`<option value="${esc(project.id)}">${esc(project.name)}</option>`).join('');
@@ -653,7 +653,7 @@ renderCalendar = function(){
   });
 
   $('calendarMonth').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long'}).format(calendarMonth);
-  const weekdays=['월','화','수','목','금','토','일'].map(day=>`<div class="cal-weekday">${day}</div>`).join('');
+  const weekdays=['일','월','화','수','목','금','토'].map(day=>`<div class="cal-weekday">${day}</div>`).join('');
   const days=Array.from({length:42},(_,index)=>{
     const day=new Date(start);
     day.setDate(start.getDate()+index);
